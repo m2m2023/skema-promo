@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Boost Contest - Win Gold & Cash Prizes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1a237e;
+            --secondary-blue: #283593;
+            --accent-orange: #ff9800;
+            --accent-red: #ff5722;
+            --gold: #ffd700;
+            --money-green: #4caf50;
+            --dark-green: #2e7d32;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 50%, #3949ab 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        /* ADMIN ACCESS BUTTON - HIDDEN BY DEFAULT */
+        .admin-access {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 10000;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            opacity: 0.3;
+            transition: opacity 0.3s;
+        }
+        
+        .admin-access:hover { opacity: 1; }
+        
+        /* ADMIN PANEL - HIDDEN */
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            z-index: 10001;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .admin-panel.active { display: block; }
+        
+        .admin-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 10000;
+        }
+        
+        .admin-overlay.active { display: block; }
+        
+        .admin-panel h2 {
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .upload-section {
+            margin-bottom: 20px;
+        }
+        
+        .upload-section h3 {
+            color: var(--accent-red);
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        
+        .upload-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .upload-controls input[type="file"] {
+            flex: 1;
+            padding: 8px;
+            border: 2px dashed var(--accent-orange);
+            border-radius: 5px;
+        }
+        
+        .upload-btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .preview-area {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .preview-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent-orange);
+        }
+        
+        .logo-preview {
+            object-fit: cover;
+        }
+        
+        .admin-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .save-btn, .close-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .save-btn {
+            background: var(--money-green);
+            color: white;
+        }
+        
+        .close-btn {
+            background: var(--accent-red);
+            color: white;
+        }
+        
+        /* MAIN PROMO STYLES */
+        .promo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-radius: 25px;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #ffffff 0%, #f8f9ff 100%);
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            background: linear-gradient(105deg, var(--accent-orange), var(--accent-red));
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: float 20s linear infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* LOGO CIRCULAR - POSITIONED ABSOLUTE */
+        .logo-container {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 30px;
+            pointer-events: none;
+            z-index: 2;
+        }
+        
+        .logo-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            background: white;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 2;
+            margin-top: 40px;
+        }
+        
+        .header h1 {
+            font-size: 3.2rem;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1.5px;
+            background: linear-gradient(to right, #fff, #ffeb3b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        
+        .header p {
+            font-size: 1.4rem;
+            max-width: 900px;
+            margin: 0 auto 25px;
+            font-weight: 300;
+        }
+        
+        .highlight {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            padding: 12px 30px;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: 700;
+            margin: 15px 0;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .content {
+            padding: 50px;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+            padding: 35px;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border-left: 8px solid var(--accent-orange);
+            transition: transform 0.3s ease;
+        }
+        
+        .section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .section-title {
+            color: var(--primary-blue);
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--accent-orange);
+        }
+        
+        .section-title i {
+            margin-right: 20px;
+            color: var(--accent-orange);
+            font-size: 2rem;
+        }
+        
+        .lottery-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .lottery-card {
+            background: linear-gradient(145deg, #f0f7ff, #e3eeff);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .lottery-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(to right, var(--accent-orange), var(--accent-red));
+        }
+        
+        .lottery-card:hover {
+            transform: translateY(-15px);
+            border-color: var(--accent-orange);
+            box-shadow: 0 20px 40px rgba(255, 87, 34, 0.15);
+        }
+        
+        .lottery-card h3 {
+            color: var(--accent-red);
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed var(--accent-orange);
+        }
+        
+        /* TIER KETERANGAN DI BAWAH UNDIAN UTAMA */
+        .tier-info {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            border-left: 5px solid var(--accent-orange);
+        }
+        
+        .tier-info h4 {
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tier-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .tier-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tier-item.tier-1 {
+            background: linear-gradient(135deg, #fff9c4, #ffecb3);
+            color: #b58900;
+            border: 2px solid #ffd700;
+        }
+        
+        .tier-item.tier-2 {
+            background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+            color: #757575;
+            border: 2px solid #c0c0c0;
+        }
+        
+        .tier-item.tier-3 {
+            background: linear-gradient(135deg, #ffe0b2, #ffcc80);
+            color: #8d6e63;
+            border: 2px solid #cd7f32;
+        }
+        
+        .tier-icon {
+            font-size: 1.2rem;
+        }
+        
+        .prize-list {
+            list-style: none;
+        }
+        
+        .prize-list li {
+            padding: 12px 0;
+            border-bottom: 1px dashed #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .prize-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .prize-value {
+            font-weight: 800;
+            color: var(--primary-blue);
+            font-size: 1.1rem;
+        }
+        
+        .images-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin: 40px 0;
+        }
+        
+        .prize-image-container {
+            width: 280px;
+            height: 200px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .prize-image-container.gold {
+            border: 4px solid var(--gold);
+            background: linear-gradient(45deg, #fff9c4, #ffecb3);
+        }
+        
+        .prize-image-container.money {
+            border: 4px solid var(--money-green);
+            background: linear-gradient(45deg, #e8f5e9, #c8e6c9);
+        }
+        
+        .prize-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .prize-image-container:hover .prize-image {
+            transform: scale(1.1);
+        }
+        
+        /* REMARK DI BAWAH GAMBAR */
+        .prize-remark {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .prize-image-container:hover .prize-remark {
+            transform: translateY(0);
+        }
+        
+        .prize-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .step {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .step:hover {
+            border-color: var(--accent-orange);
+            transform: translateY(-8px);
+        }
+        
+        .step-number {
+            display: inline-flex;
+            width: 50px;
+            height: 50px;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-red));
+            color: white;
+            border-radius: 50%;
+            font-weight: 800;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            box-shadow: 0 5px 15px rgba(255, 87, 34, 0.3);
+        }
+        
+        .step h4 {
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .cta-section {
+            text-align: center;
+            padding: 60px 40px;
+            background: linear-gradient(105deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            border-radius: 25px;
+            margin-top: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.05)"/></svg>');
+            background-size: cover;
+        }
+        
+        .cta-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .cta-section h2 {
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .cta-section p {
+            font-size: 1.3rem;
+            max-width: 900px;
+            margin: 0 auto 30px;
+            line-height: 1.8;
+        }
+        
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            background: linear-gradient(105deg, var(--accent-orange), var(--accent-red));
+            color: white;
+            padding: 22px 55px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+            border-radius: 60px;
+            margin-top: 30px;
+            box-shadow: 0 15px 30px rgba(255, 87, 34, 0.4);
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s ease;
+        }
+        
+        .cta-button:hover {
+            transform: scale(1.08);
+            box-shadow: 0 20px 40px rgba(255, 87, 34, 0.6);
+            letter-spacing: 1.5px;
+        }
+        
+        .cta-button:hover::before {
+            left: 100%;
+        }
+        
+        .countdown {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 25px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .terms {
+            font-size: 0.95rem;
+            color: #666;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+        
+        .terms h4 {
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .terms ul {
+            list-style-position: inside;
+            padding-left: 20px;
+        }
+        
+        .terms li {
+            margin-bottom: 10px;
+            padding-left: 10px;
+        }
+        
+        .gold-color {
+            color: var(--gold);
+            font-weight: 800;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        .money-color {
+            color: var(--money-green);
+            font-weight: 800;
+        }
+        
+        .winner-count {
+            background: var(--accent-red);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-left: 8px;
+            font-weight: 700;
+        }
+        
+        .footer {
+            background: var(--primary-blue);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            font-size: 0.9rem;
+            border-top: 5px solid var(--accent-orange);
+        }
+        
+        .footer a {
+            color: var(--accent-orange);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 992px) {
+            .header h1 { font-size: 2.5rem; }
+            .content { padding: 30px; }
+            .section { padding: 25px; }
+            .lottery-types { grid-template-columns: 1fr; }
+            .logo-circle { width: 70px; height: 70px; }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2rem; }
+            .header p { font-size: 1.1rem; }
+            .section-title { font-size: 1.8rem; }
+            .cta-section h2 { font-size: 2rem; }
+            .cta-button { padding: 18px 35px; font-size: 1.2rem; }
+            .prize-image-container { width: 240px; height: 170px; }
+            .logo-circle { width: 60px; height: 60px; top: 15px; }
+            .tier-list { grid-template-columns: 1fr; }
+        }
+        
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .header { padding: 30px 15px; }
+            .content { padding: 20px; }
+            .section { padding: 20px; }
+            .cta-button { width: 100%; max-width: 300px; }
+            .images-container { gap: 20px; }
+            .prize-image-container { width: 100%; max-width: 280px; }
+            .logo-circle { width: 50px; height: 50px; }
+            .logo-container { padding: 0 15px; }
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        .new-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--accent-red);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transform: rotate(15deg);
+            z-index: 10;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- ADMIN ACCESS BUTTON (HIDDEN FROM NORMAL USERS) -->
+    <button class="admin-access" onclick="showAdminLogin()">
+        <i class="fas fa-cog"></i> Admin
+    </button>
+
+    <!-- ADMIN LOGIN OVERLAY -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-panel" id="adminPanel">
+            <h2><i class="fas fa-cogs"></i> Panel Admin Promosi</h2>
+            
+            <div class="upload-section">
+                <h3><i class="fas fa-upload"></i> 1. Upload Logo Header</h3>
+                <div class="upload-controls">
+                    <input type="file" id="logoLeftInput" accept="image/*">
+                    <button class="upload-btn" onclick="uploadLogo('left')">Logo Kiri</button>
+                </div>
+                <div class="upload-controls">
+                    <input type="file" id="logoRightInput" accept="image/*">
+                    <button class="upload-btn" onclick="uploadLogo('right')">Logo Kanan</button>
+                </div>
+                <div class="preview-area">
+                    <img id="logoLeftPreview" class="preview-img logo-preview" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iMzgiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iI0ZGOTgwMCIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjx0ZXh0IHg9IjQwIiB5PSI0NSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj5Mb2dvIEtpcmk8L3RleHQ+Cjwvc3ZnPgo=" alt="Logo Kiri">
+                    <img id="logoRightPreview" class="preview-img logo-preview" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iMzgiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzFhMjM3ZSIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjx0ZXh0IHg9IjQwIiB5PSI0NSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj5Mb2dvIEthbmFuPC90ZXh0Pgo8L3N2Zz4K" alt="Logo Kanan">
+                </div>
+            </div>
+            
+            <div class="upload-section">
+                <h3><i class="fas fa-gift"></i> 2. Upload Gambar Hadiah</h3>
+                <div class="upload-controls">
+                    <input type="file" id="goldPrizeInput" accept="image/*">
+                    <button class="upload-btn" onclick="uploadPrize('gold')">Gambar Emas</button>
+                </div>
+                <div class="upload-controls">
+                    <input type="file" id="moneyPrizeInput" accept="image/*">
+                    <button class="upload-btn" onclick="uploadPrize('money')">Gambar Uang</button>
+                </div>
+                <div class="preview-area">
+                    <img id="goldPrizePreview" class="preview-img" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgdmlld0JveD0iMCAwIDIwMCAxNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMTUwIiBmaWxsPSIjRkZERTY1IiByeD0iMTAiLz4KPHRleHQgeD0iMTAwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjQjk2RDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5FTUFTIE1VUk5JPC90ZXh0Pgo8L3N2Zz4K" alt="Emas Murni">
+                    <img id="moneyPrizePreview" class="preview-img" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgdmlld0JveD0iMCAwIDIwMCAxNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMTUwIiBmaWxsPSIjRkZGRkZGIiByeD0iMTAiLz4KPHJlY3QgeD0iNSIgeT0iNSIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIxNDAiIGZpbGw9IiNFNUU1RTUiIHJ4PSI4Ii8+Cjx0ZXh0IHg9IjEwMCIgeT0iNTAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzRDMEE1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+JDIwMCAtICQxLjIwMDwvdGV4dD4KPC9zdmc+Cg==" alt="Hadiah Tunai">
+                </div>
+            </div>
+            
+            <div class="admin-buttons">
+                <button class="save-btn" onclick="saveAllImages()">
+                    <i class="fas fa-save"></i> Simpan Semua
+                </button>
+                <button class="close-btn" onclick="closeAdminPanel()">
+                    <i class="fas fa-times"></i> Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN PROMO PAGE -->
+    <div class="promo-container">
+        <div class="header">
+            <!-- LOGO CIRCULAR POSITIONED ABSOLUTE -->
+            <div class="logo-container">
+                <img id="logoLeftDisplay" class="logo-circle" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iMzgiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iI0ZGOTgwMCIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjx0ZXh0IHg9IjQwIiB5PSI0NSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj5Mb2dvIEtpcmk8L3RleHQ+Cjwvc3ZnPgo=" alt="Logo Perusahaan Kiri">
+                <img id="logoRightDisplay" class="logo-circle" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iMzgiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzFhMjM3ZSIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjx0ZXh0IHg9IjQwIiB5PSI0NSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj5Mb2dvIEthbmFuPC90ZXh0Pgo8L3N2Zz4K" alt="Logo Perusahaan Kanan">
+            </div>
+            
+            <div class="header-content">
+                <h1><i class="fas fa-trophy"></i> KONTES TRADING BOOST</h1>
+                <p>Trade Sekarang, Menangkan Hadiah Langsung Setiap Minggu & Emas Murni di Akhir Periode!</p>
+                <div class="highlight">
+                    <i class="fas fa-calendar-alt"></i> Periode Kontes: 15 Desember 2025 - 31 Januari 2026
+                </div>
+                <div class="highlight pulse">
+                    <i class="fas fa-gem"></i> Total Hadiah: $10,000+ & Emas Murni 999.9
+                </div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-gift"></i> Dua Jenis Lucky Draw Menarik!</h2>
+                <p style="font-size: 1.2rem; margin-bottom: 20px;">Kini trading Anda tidak hanya memberikan profit, tapi juga kesempatan memenangkan hadiah langsung melalui dua jenis undian spesial!</p>
+                
+                <div class="lottery-types">
+                    <div class="lottery-card">
+                        <div class="new-badge">TERBARU</div>
+                        <h3><i class="fas fa-calendar-week"></i> UNDIAN MINGGUAN</h3>
+                        <p>Trade minimal <strong>3 lot per minggu</strong> dan dapatkan kesempatan memenangkan:</p>
+                        <ul class="prize-list">
+                            <li>Hadiah Tunai: <span class="prize-value">$200</span></li>
+                            <li>Periode: Setiap minggu</li>
+                            <li>Pengumuman: Setiap Hari Selasa</li>
+                            <li>Syarat: Minimal 3 lot/minggu</li>
+                            <li>Bonus: Multiple entries diperbolehkan</li>
+                        </ul>
+                        <p style="margin-top: 15px; font-style: italic; color: var(--accent-red); font-weight: 600;">
+                            <i class="fas fa-star"></i> Setiap minggu ada pemenang baru!
+                        </p>
+                    </div>
+                    
+                    <div class="lottery-card">
+                        <h3><i class="fas fa-crown"></i> UNDIAN UTAMA (AKHIR PERIODE)</h3>
+                        <p>Akumulasi <strong>minimal 10 lot selama periode kontes</strong> untuk berkesempatan memenangkan:</p>
+                        <ul class="prize-list">
+                            <li><span class="gold-color">Tier 1:</span> 15gr Emas / $1.200 <span class="winner-count">3 pemenang</span></li>
+                            <li><span class="gold-color">Tier 2:</span> 10gr Emas / $800 <span class="winner-count">5 pemenang</span></li>
+                            <li><span class="gold-color">Tier 3:</span> 5gr Emas / $400 <span class="winner-count">7 pemenang</span></li>
+                        </ul>
+                        
+                        <!-- KETERANGAN TIER DI BAWAH UNDIAN UTAMA -->
+                        <div class="tier-info">
+                            <h4><i class="fas fa-info-circle"></i> Keterangan Tier Berdasarkan Volume Trading:</h4>
+                            <ul class="tier-list">
+                                <li class="tier-item tier-1">
+                                    <i class="fas fa-crown tier-icon"></i>
+                                    <span><strong>Tier 1:</strong> Trade 100 lot atau lebih saat kontes berlangsung</span>
+                                </li>
+                                <li class="tier-item tier-2">
+                                    <i class="fas fa-medal tier-icon"></i>
+                                    <span><strong>Tier 2:</strong> Trade 50 - 99 lot saat kontes berlangsung</span>
+                                </li>
+                                <li class="tier-item tier-3">
+                                    <i class="fas fa-award tier-icon"></i>
+                                    <span><strong>Tier 3:</strong> Trade 10 - 49 lot saat kontes berlangsung</span>
+                                </li>
+                            </ul>
+                            <p style="margin-top: 10px; font-size: 0.9rem; color: #666; font-style: italic;">
+                                <i class="fas fa-lightbulb"></i> Semakin tinggi tier yang Anda capai, semakin besar kesempatan memenangkan hadiah utama!
+                            </p>
+                        </div>
+                        
+                        <p style="margin-top: 15px; font-style: italic; color: var(--primary-blue); font-weight: 600;">
+                            <i class="fas fa-award"></i> Total 15 pemenang undian utama!
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="images-container">
+                    <div class="prize-image-container gold">
+                        <img id="goldPrizeDisplay" src="https://images.unsplash.com/photo-1552422535-c45813c61732?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="Emas Murni 999.9" class="prize-image">
+                        <div class="prize-label">HADIAH EMAS MURNI 999.9</div>
+                        <div class="prize-remark">Hadiah fisik atau nilai tunai setara</div>
+                    </div>
+                    <div class="prize-image-container money">
+                        <img id="moneyPrizeDisplay" src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="Hadiah Uang Tunai" class="prize-image">
+                        <div class="prize-label">HADIAH UANG TUNAI $200 - $1.200</div>
+                        <div class="prize-remark">Tersedia untuk semua pemenang</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-play-circle"></i> CARA IKUT KONTES</h2>
+                <p style="font-size: 1.2rem; margin-bottom: 20px;">Ikuti 4 langkah mudah berikut untuk berpartisipasi dalam kontes ini:</p>
+                
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h4>Registrasi & Deposit</h4>
+                        <p>Pastikan akun Anda sudah terdaftar dan memiliki saldo minimal <span class="money-color">$100</span></p>
+                        <i class="fas fa-user-plus" style="font-size: 2rem; color: var(--accent-orange); margin-top: 10px;"></i>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h4>Akses Menu Benefit</h4>
+                        <p>Masuk ke platform trading dan pilih menu <strong>"Benefit"</strong></p>
+                        <i class="fas fa-bars" style="font-size: 2rem; color: var(--accent-orange); margin-top: 10px;"></i>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h4>Pilih Kontes</h4>
+                        <p>Klik pada <strong>"Kontes Boost"</strong> untuk mendaftar</p>
+                        <i class="fas fa-mouse-pointer" style="font-size: 2rem; color: var(--accent-orange); margin-top: 10px;"></i>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <h4>Mulai Trading</h4>
+                        <p>Lakukan trading sesuai syarat untuk mengikuti undian</p>
+                        <i class="fas fa-chart-line" style="font-size: 2rem; color: var(--accent-orange); margin-top: 10px;"></i>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 20px; background: linear-gradient(135deg, #e3f2fd, #bbdefb); border-radius: 15px; text-align: center;">
+                    <p style="font-weight: 600; color: var(--primary-blue); margin: 0;">
+                        <i class="fas fa-info-circle"></i> Catatan: Semua tipe akun bisa ikut (kecuali Cent), dan lot akan terhitung setelah registrasi kontes.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="cta-section">
+                <div class="cta-content">
+                    <h2>Jangan Lewatkan Kesempatan Emas Ini!</h2>
+                    <p>Trading seperti biasa, tapi dengan peluang tambahan memenangkan hadiah tunai dan emas murni. Semakin banyak lot yang Anda trade, semakin besar kesempatan menang!</p>
+                    
+                    <!-- TOMBOL DAFTAR DENGAN LINK ANDA -->
+                    <a href="https://one.justmarkets.link/a/76kis0stj8" target="_blank" rel="noopener noreferrer" class="cta-button">
+                        <i class="fas fa-rocket"></i> DAFTAR KONTES SEKARANG
+                    </a>
+                    
+                    <div class="countdown">
+                        <i class="fas fa-clock"></i> Periode kontes terbatas! Segera daftar sebelum penuh.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="terms">
+                <h4><i class="fas fa-file-contract"></i> Syarat & Ketentuan:</h4>
+                <ul>
+                    <li>Promo ini berlaku untuk semua klien dengan akun non-Cent.</li>
+                    <li>Minimal saldo akun $100 untuk dapat berpartisipasi.</li>
+                    <li>Lot akan mulai terhitung setelah registrasi di menu Benefit > Kontes Boost.</li>
+                    <li>Undian mingguan dilakukan setiap Selasa untuk periode trading minggu sebelumnya.</li>
+                    <li>Undian utama akan dilakukan di akhir periode kontes (31 Januari 2026).</li>
+                    <li>Pemenang dapat memilih antara hadiah emas fisik atau nilai tunai setara.</li>
+                    <li>Keputusan penyelenggara bersifat mutlak dan tidak dapat diganggu gugat.</li>
+                    <li>Promo ini tidak dapat digabungkan dengan promo lainnya.</li>
+                    <li>Peserta wajib mematuhi ketentuan trading yang berlaku.</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2025 Trading Boost Contest. Semua hak dilindungi undang-undang.</p>
+            <p>Hubungi support untuk informasi lebih lanjut: <a href="mailto:support@tradingboost.com">support@tradingboost.com</a></p>
+            <p style="margin-top: 10px; font-size: 0.8rem; opacity: 0.8;">*Syarat dan ketentuan berlaku</p>
+        </div>
+    </div>
+
+    <script>
+        // Data untuk menyimpan gambar
+        let imagesData = {
+            logoLeft: null,
+            logoRight: null,
+            goldPrize: null,
+            moneyPrize: null
+        };
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load gambar yang telah disimpan dari localStorage
+            loadSavedImages();
+            
+            // Setup admin panel (hidden from normal users)
+            setupAdminPanel();
+            
+            // Animasi untuk elemen saat masuk viewport
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -100px 0px'
+            };
+            
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                        entry.target.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                    }
+                });
+            }, observerOptions);
+            
+            // Terapkan animasi pada semua card dan section
+            const animatedElements = document.querySelectorAll('.lottery-card, .step, .section, .tier-item');
+            animatedElements.forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px)';
+                observer.observe(el);
+            });
+            
+            // Efek hover untuk tombol CTA
+            const ctaButton = document.querySelector('.cta-button');
+            if (ctaButton) {
+                ctaButton.addEventListener('mouseenter', function() {
+                    this.style.background = 'linear-gradient(105deg, #ff5722, #ff9800)';
+                });
+                ctaButton.addEventListener('mouseleave', function() {
+                    this.style.background = 'linear-gradient(105deg, #ff9800, #ff5722)';
+                });
+            }
+            
+            // Update countdown timer
+            function updateCountdown() {
+                const endDate = new Date('January 31, 2026 23:59:59').getTime();
+                const now = new Date().getTime();
+                const timeLeft = endDate - now;
+                
+                if (timeLeft > 0) {
+                    const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    
+                    const countdownElement = document.querySelector('.countdown');
+                    if (countdownElement) {
+                        countdownElement.innerHTML = `<i class="fas fa-clock"></i> Sisa waktu: ${days} hari ${hours} jam - Segera daftar!`;
+                    }
+                }
+            }
+            
+            updateCountdown();
+            setInterval(updateCountdown, 3600000);
+        });
+
+        // ADMIN PANEL FUNCTIONS
+        function setupAdminPanel() {
+            // Sembunyikan tombol admin dari pengunjung biasa
+            const adminBtn = document.querySelector('.admin-access');
+            adminBtn.style.display = 'none';
+        }
+
+        function showAdminLogin() {
+            // Simple password protection
+            const password = prompt('Masukkan password admin:');
+            if (password === 'admin123') {
+                document.getElementById('adminOverlay').classList.add('active');
+                document.getElementById('adminPanel').classList.add('active');
+            } else {
+                alert('Password salah!');
+            }
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminOverlay').classList.remove('active');
+            document.getElementById('adminPanel').classList.remove('active');
+        }
+
+        function uploadLogo(position) {
+            const inputId = position === 'left' ? 'logoLeftInput' : 'logoRightInput';
+            const previewId = position === 'left' ? 'logoLeftPreview' : 'logoRightPreview';
+            const displayId = position === 'left' ? 'logoLeftDisplay' : 'logoRightDisplay';
+            const storageKey = position === 'left' ? 'logoLeft' : 'logoRight';
+            
+            const input = document.getElementById(inputId);
+            const file = input.files[0];
+            
+            if (!file) {
+                alert(`Silakan pilih file gambar untuk logo ${position === 'left' ? 'kiri' : 'kanan'}`);
+                return;
+            }
+            
+            if (!file.type.match('image.*')) {
+                alert('File harus berupa gambar (JPG, PNG, dll)');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgData = e.target.result;
+                
+                // Update preview
+                document.getElementById(previewId).src = imgData;
+                document.getElementById(displayId).src = imgData;
+                
+                // Simpan ke data sementara
+                imagesData[storageKey] = imgData;
+                
+                // Tampilkan pesan sukses
+                alert(`Logo ${position === 'left' ? 'kiri' : 'kanan'} berhasil diupload!`);
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        function uploadPrize(type) {
+            const inputId = type === 'gold' ? 'goldPrizeInput' : 'moneyPrizeInput';
+            const previewId = type === 'gold' ? 'goldPrizePreview' : 'moneyPrizePreview';
+            const displayId = type === 'gold' ? 'goldPrizeDisplay' : 'moneyPrizeDisplay';
+            const storageKey = type === 'gold' ? 'goldPrize' : 'moneyPrize';
+            
+            const input = document.getElementById(inputId);
+            const file = input.files[0];
+            
+            if (!file) {
+                alert(`Silakan pilih file gambar untuk hadiah ${type === 'gold' ? 'emas' : 'uang'}`);
+                return;
+            }
+            
+            if (!file.type.match('image.*')) {
+                alert('File harus berupa gambar (JPG, PNG, dll)');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgData = e.target.result;
+                
+                // Update preview
+                document.getElementById(previewId).src = imgData;
+                document.getElementById(displayId).src = imgData;
+                
+                // Simpan ke data sementara
+                imagesData[storageKey] = imgData;
+                
+                // Tampilkan pesan sukses
+                alert(`Gambar hadiah ${type === 'gold' ? 'emas' : 'uang'} berhasil diupload!`);
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        function saveAllImages() {
+            // Simpan setiap gambar yang telah diupload
+            for (const key in imagesData) {
+                if (imagesData[key]) {
+                    localStorage.setItem(`promoImage_${key}`, imagesData[key]);
+                }
+            }
+            
+            alert('Semua gambar telah disimpan secara permanen! Promo siap dibagikan ke klien.');
+            closeAdminPanel();
+        }
+
+        function loadSavedImages() {
+            // Load logo kiri
+            const savedLogoLeft = localStorage.getItem('promoImage_logoLeft');
+            if (savedLogoLeft) {
+                document.getElementById('logoLeftPreview').src = savedLogoLeft;
+                document.getElementById('logoLeftDisplay').src = savedLogoLeft;
+                imagesData.logoLeft = savedLogoLeft;
+            }
+            
+            // Load logo kanan
+            const savedLogoRight = localStorage.getItem('promoImage_logoRight');
+            if (savedLogoRight) {
+                document.getElementById('logoRightPreview').src = savedLogoRight;
+                document.getElementById('logoRightDisplay').src = savedLogoRight;
+                imagesData.logoRight = savedLogoRight;
+            }
+            
+            // Load gambar emas
+            const savedGoldPrize = localStorage.getItem('promoImage_goldPrize');
+            if (savedGoldPrize) {
+                document.getElementById('goldPrizePreview').src = savedGoldPrize;
+                document.getElementById('goldPrizeDisplay').src = savedGoldPrize;
+                imagesData.goldPrize = savedGoldPrize;
+            }
+            
+            // Load gambar uang
+            const savedMoneyPrize = localStorage.getItem('promoImage_moneyPrize');
+            if (savedMoneyPrize) {
+                document.getElementById('moneyPrizePreview').src = savedMoneyPrize;
+                document.getElementById('moneyPrizeDisplay').src = savedMoneyPrize;
+                imagesData.moneyPrize = savedMoneyPrize;
+            }
+        }
+    </script>
+</body>
+</html>
